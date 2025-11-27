@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dig Dug - HTML5 Ремейк</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(to bottom, #1a1a2e, #16213e);
+            color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 800px;
+        }
+        
+        h1 {
+            font-size: 3.5rem;
+            margin-bottom: 10px;
+            color: #ff5722;
+            text-shadow: 3px 3px 0 #ff9800, 6px 6px 0 rgba(0,0,0,0.2);
+            letter-spacing: 2px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #4fc3f7;
+            margin-bottom: 20px;
+        }
+        
+        .game-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-bottom: 30px;
+        }
+        
+        #gameCanvas {
+            background-color: #000;
+            border: 4px solid #ff5722;
+            border-radius: 8px;
+            box-shadow: 0 0 20px rgba(255, 87, 34, 0.5);
+            display: block;
+            margin: 0 auto;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            background: linear-gradient(to bottom, #ff5722, #e64a19);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 0 #bf360c;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 0 #bf360c;
+        }
+        
+        button:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px 0 #bf360c;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 800px;
+            margin-bottom: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #ff5722;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #ffeb3b;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: #b0bec5;
+        }
+        
+        .instructions {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            width: 100%;
+            max-width: 800px;
+            border: 2px solid #4fc3f7;
+        }
+        
+        .instructions h2 {
+            color: #4fc3f7;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .instructions ul {
+            list-style-type: none;
+            padding: 0;
+        }
+        
+        .instructions li {
+            margin-bottom: 10px;
+            padding-left: 25px;
+            position: relative;
+        }
+        
+        .instructions li:before {
+            content: "►";
+            color: #ff5722;
+            position: absolute;
+            left: 0;
+        }
+        
+        .enemies {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+            width: 100%;
+            max-width: 800px;
+        }
+        
+        .enemy {
+            text-align: center;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px;
+            border-radius: 8px;
+            width: 45%;
+        }
+        
+        .enemy h3 {
+            color: #ff5722;
+            margin-bottom: 5px;
+        }
+        
+        .pooka {
+            color: #ff5252;
+        }
+        
+        .fygar {
+            color: #69f0ae;
+        }
+        
+        .game-over, .level-up {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.9);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            border: 4px solid #ff5722;
+            z-index: 10;
+            display: none;
+        }
+        
+        .game-over h2, .level-up h2 {
+            font-size: 2.5rem;
+            color: #ff5722;
+            margin-bottom: 20px;
+        }
+        
+        .level-up h2 {
+            color: #4fc3f7;
+        }
+        
+        footer {
+            margin-top: 30px;
+            text-align: center;
+            color: #78909c;
+            font-size: 0.9rem;
+            width: 100%;
+            max-width: 800px;
+        }
+        
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            button {
+                width: 80%;
+            }
+            
+            .stats {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>DIG DUG</h1>
+        <div class="subtitle">Уничтожай монстров под землей!</div>
+    </header>
+    
+    <div class="stats">
+        <div class="stat">
+            <div class="stat-value" id="score">0</div>
+            <div class="stat-label">ОЧКИ</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value" id="lives">3</div>
+            <div class="stat-label">ЖИЗНИ</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value" id="level">1</div>
+            <div class="stat-label">УРОВЕНЬ</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value" id="enemies">4</div>
+            <div class="stat-label">ВРАГИ</div>
+        </div>
+    </div>
+    
+    <div class="game-container">
+        <canvas id="gameCanvas" width="800" height="600"></canvas>
+        
+        <div class="game-over" id="gameOver">
+            <h2>ИГРА ОКОНЧЕНА</h2>
+            <p>Ваш счет: <span id="finalScore">0</span></p>
+            <button id="restartButton">ИГРАТЬ СНОВА</button>
+        </div>
+        
+        <div class="level-up" id="levelUp">
+            <h2>УРОВЕНЬ <span id="newLevel">2</span>!</h2>
+            <p>Враги становятся быстрее!</p>
+            <button id="continueButton">ПРОДОЛЖИТЬ</button>
+        </div>
+    </div>
+    
+    <div class="controls">
+        <button id="startButton">НАЧАТЬ ИГРУ</button>
+        <button id="pauseButton">ПАУЗА</button>
+        <button id="soundButton">ЗВУК: ВКЛ</button>
+    </div>
+    
+    <div class="instructions">
+        <h2>КАК ИГРАТЬ</h2>
+        <ul>
+            <li>Используйте стрелки для движения Dig Dug</li>
+            <li>Нажимайте ПРОБЕЛ для надувания врагов</li>
+            <li>Уничтожайте врагов, надувая их до взрыва или сбрасывая камни</li>
+            <li>Избегайте врагов и их огня</li>
+            <li>Собирайте бонусы для дополнительных очков</li>
+        </ul>
+    </div>
+    
+    <div class="enemies">
+        <div class="enemy">
+            <h3>POOKA</h3>
+            <p class="pooka">Красные круглые монстры в очках</p>
+        </div>
+        <div class="enemy">
+            <h3>FYGAR</h3>
+            <p class="fygar">Зеленые драконы, дышащие огнем</p>
+        </div>
+    </div>
+    
+    <footer>
+        <p>Dig Dug © 1982 Namco. HTML5 версия.</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const canvas = document.getElementById('gameCanvas');
+            const ctx = canvas.getContext('2d');
+            const startButton = document.getElementById('startButton');
+            const pauseButton = document.getElementById('pauseButton');
+            const soundButton = document.getElementById('soundButton');
+            const restartButton = document.getElementById('restartButton');
+            const continueButton = document.getElementById('continueButton');
+            const gameOverScreen = document.getElementById('gameOver');
+            const levelUpScreen = document.getElementById('levelUp');
+            
+            // Состояние игры
+            let game = {
+                running: false,
+                paused: false,
+                sound: true,
+                score: 0,
+                lives: 3,
+                level: 1,
+                enemiesRemaining: 4
+            };
+            
+            // Обновление интерфейса
+            function updateUI() {
+                document.getElementById('score').textContent = game.score;
+                document.getElementById('lives').textContent = game.lives;
+                document.getElementById('level').textContent = game.level;
+                document.getElementById('enemies').textContent = game.enemiesRemaining;
+                soundButton.textContent = `ЗВУК: ${game.sound ? 'ВКЛ' : 'ВЫКЛ'}`;
+            }
+            
+            // Игрок
+            const player = {
+                x: 400,
+                y: 300,
+                width: 30,
+                height: 40,
+                speed: 4,
+                direction: 'right',
+                inflating: false,
+                inflateProgress: 0,
+                draw: function() {
+                    // Тело
+                    ctx.fillStyle = '#4fc3f7';
+                    ctx.fillRect(this.x - this.width/2, this.y - this.height/2, this.width, this.height);
+                    
+                    // Голова
+                    ctx.fillStyle = '#fff';
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y - this.height/2, 15, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // Глаза
+                    ctx.fillStyle = '#000';
+                    ctx.beginPath();
+                    if (this.direction === 'right') {
+                        ctx.arc(this.x + 5, this.y - this.height/2 - 2, 4, 0, Math.PI * 2);
+                    } else if (this.direction === 'left') {
+                        ctx.arc(this.x - 5, this.y - this.height/2 - 2, 4, 0, Math.PI * 2);
+                    } else if (this.direction === 'up') {
+                        ctx.arc(this.x, this.y - this.height/2 - 7, 4, 0, Math.PI * 2);
+                    } else {
+                        ctx.arc(this.x, this.y - this.height/2 + 3, 4, 0, Math.PI * 2);
+                    }
+                    ctx.fill();
+                    
+                    // Анимация надувания
+                    if (this.inflating) {
+                        ctx.strokeStyle = '#ffeb3b';
+                        ctx.lineWidth = 3;
+                        ctx.beginPath();
+                        ctx.arc(this.x, this.y - this.height/2, 20 + this.inflateProgress, 0, Math.PI * 2);
+                        ctx.stroke();
+                    }
+                },
+                move: function(direction) {
+                    this.direction = direction;
+                    
+                    if (direction === 'left' && this.x > 20) {
+                        this.x -= this.speed;
+                    } else if (direction === 'right' && this.x < canvas.width - 20) {
+                        this.x += this.speed;
+                    } else if (direction === 'up' && this.y > 20) {
+                        this.y -= this.speed;
+                    } else if (direction === 'down' && this.y < canvas.height - 20) {
+                        this.y += this.speed;
+                    }
+                },
+                inflate: function() {
+                    this.inflating = true;
+                    this.inflateProgress += 2;
+                    
+                    if (this.inflateProgress > 30) {
+                        this.inflateProgress = 0;
+                        this.inflating = false;
+                    }
+                }
+            };
+            
+            // Враги
+            let enemies = [];
+            
+            function createEnemies() {
+                enemies = [];
+                const enemyCount = 2 + game.level;
+                
+                for (let i = 0; i < enemyCount; i++) {
+                    const type = Math.random() > 0.5 ? 'pooka' : 'fygar';
+                    enemies.push({
+                        x: Math.random() * (canvas.width - 100) + 50,
+                        y: Math.random() * (canvas.height - 100) + 50,
+                        width: 30,
+                        height: 30,
+                        speed: 1 + game.level * 0.2,
+                        type: type,
+                        direction: Math.random() > 0.5 ? 'left' : 'right',
+                        state: 'normal', // normal, inflated, ghost
+                        inflateProgress: 0,
+                        fireCooldown: 0
+                    });
+                }
+                
+                game.enemiesRemaining = enemies.length;
+            }
+            
+            function drawEnemies() {
+                enemies.forEach(enemy => {
+                    if (enemy.state === 'ghost') {
+                        // Рисуем врага-призрака
+                        ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+                        ctx.beginPath();
+                        ctx.arc(enemy.x, enemy.y, 15, 0, Math.PI * 2);
+                        ctx.fill();
+                        
+                        ctx.fillStyle = '#000';
+                        ctx.beginPath();
+                        ctx.arc(enemy.x, enemy.y, 8, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else if (enemy.type === 'pooka') {
+                        // Рисуем Pooka
+                        if (enemy.state === 'inflated') {
+                            const size = 30 + enemy.inflateProgress;
+                            ctx.fillStyle = '#ff5252';
+                            ctx.beginPath();
+                            ctx.arc(enemy.x, enemy.y, size, 0, Math.PI * 2);
+                            ctx.fill();
+                            
+                            // Очки
+                            ctx.strokeStyle = '#ffeb3b';
+                            ctx.lineWidth = 3;
+                            ctx.beginPath();
+                            ctx.arc(enemy.x - 8, enemy.y, 8, 0, Math.PI * 2);
+                            ctx.stroke();
+                            ctx.beginPath();
+                            ctx.arc(enemy.x + 8, enemy.y, 8, 0, Math.PI * 2);
+                            ctx.stroke();
+                            ctx.beginPath();
+                            ctx.moveTo(enemy.x - 16, enemy.y);
+                            ctx.lineTo(enemy.x + 16, enemy.y);
+                            ctx.stroke();
+                        } else {
+                            ctx.fillStyle = '#ff5252';
+                            ctx.beginPath();
+                            ctx.arc(enemy.x, enemy.y, 15, 0, Math.PI * 2);
+                            ctx.fill();
+                            
+                            // Очки
+                            ctx.strokeStyle = '#ffeb3b';
+                            ctx.lineWidth = 3;
+                            ctx.beginPath();
+                            ctx.arc(enemy.x - 6, enemy.y, 6, 0, Math.PI * 2);
+                            ctx.stroke();
+                            ctx.beginPath();
+                            ctx.arc(enemy.x + 6, enemy.y, 6, 0, Math.PI * 2);
+                            ctx.stroke();
+                            ctx.beginPath();
+                            ctx.moveTo(enemy.x - 12, enemy.y);
+                            ctx.lineTo(enemy.x + 12, enemy.y);
+                            ctx.stroke();
+                        }
+                    } else if (enemy.type === 'fygar') {
+                        // Рисуем Fygar
+                        ctx.fillStyle = '#69f0ae';
+                        ctx.fillRect(enemy.x - 15, enemy.y - 10, 30, 20);
+                        
+                        // Голова
+                        ctx.fillStyle = '#388e3c';
+                        ctx.beginPath();
+                        ctx.arc(enemy.x, enemy.y - 10, 10, 0, Math.PI, true);
+                        ctx.fill();
+                        
+                        // Глаза
+                        ctx.fillStyle = '#000';
+                        ctx.beginPath();
+                        ctx.arc(enemy.x - 5, enemy.y - 12, 2, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.beginPath();
+                        ctx.arc(enemy.x + 5, enemy.y - 12, 2, 0, Math.PI * 2);
+                        ctx.fill();
+                        
+                        // Огонь при атаке
+                        if (enemy.fireCooldown > 0) {
+                            ctx.fillStyle = '#ff5722';
+                            ctx.beginPath();
+                            ctx.moveTo(enemy.x, enemy.y - 10);
+                            if (enemy.direction === 'left') {
+                                ctx.lineTo(enemy.x - 30, enemy.y - 5);
+                                ctx.lineTo(enemy.x - 20, enemy.y);
+                                ctx.lineTo(enemy.x - 30, enemy.y + 5);
+                            } else {
+                                ctx.lineTo(enemy.x + 30, enemy.y - 5);
+                                ctx.lineTo(enemy.x + 20, enemy.y);
+                                ctx.lineTo(enemy.x + 30, enemy.y + 5);
+                            }
+                            ctx.closePath();
+                            ctx.fill();
+                        }
+                        
+                        // Состояние надувания
+                        if (enemy.state === 'inflated') {
+                            const size = 30 + enemy.inflateProgress;
+                            ctx.strokeStyle = '#ffeb3b';
+                            ctx.lineWidth = 3;
+                            ctx.beginPath();
+                            ctx.arc(enemy.x, enemy.y, size, 0, Math.PI * 2);
+                            ctx.stroke();
+                        }
+                    }
+                });
+            }
+            
+            function updateEnemies() {
+                enemies.forEach(enemy => {
+                    // Двигаем врагов
+                    if (enemy.state === 'normal') {
+                        if (Math.random() < 0.02) {
+                            const directions = ['left', 'right', 'up', 'down'];
+                            enemy.direction = directions[Math.floor(Math.random() * directions.length)];
+                        }
+                        
+                        if (enemy.direction === 'left') enemy.x -= enemy.speed;
+                        if (enemy.direction === 'right') enemy.x += enemy.speed;
+                        if (enemy.direction === 'up') enemy.y -= enemy.speed;
+                        if (enemy.direction === 'down') enemy.y += enemy.speed;
+                        
+                        // Удерживаем врагов в пределах
+                        enemy.x = Math.max(15, Math.min(canvas.width - 15, enemy.x));
+                        enemy.y = Math.max(15, Math.min(canvas.height - 15, enemy.y));
+                        
+                        // Огненная атака Fygar
+                        if (enemy.type === 'fygar' && enemy.fireCooldown <= 0 && Math.random() < 0.01) {
+                            enemy.fireCooldown = 60;
+                        }
+                        
+                        if (enemy.fireCooldown > 0) {
+                            enemy.fireCooldown--;
+                        }
+                    } else if (enemy.state === 'inflated') {
+                        enemy.inflateProgress++;
+                        if (enemy.inflateProgress > 30) {
+                            // Враг лопается
+                            const index = enemies.indexOf(enemy);
+                            if (index > -1) {
+                                enemies.splice(index, 1);
+                                game.score += enemy.type === 'pooka' ? 200 : 400;
+                                game.enemiesRemaining--;
+                            }
+                        }
+                    } else if (enemy.state === 'ghost') {
+                        // Движение призрака (сквозь стены)
+                        if (Math.random() < 0.02) {
+                            const directions = ['left', 'right', 'up', 'down'];
+                            enemy.direction = directions[Math.floor(Math.random() * directions.length)];
+                        }
+                        
+                        if (enemy.direction === 'left') enemy.x -= enemy.speed;
+                        if (enemy.direction === 'right') enemy.x += enemy.speed;
+                        if (enemy.direction === 'up') enemy.y -= enemy.speed;
+                        if (enemy.direction === 'down') enemy.y += enemy.speed;
+                        
+                        // Переход через экран
+                        if (enemy.x < 0) enemy.x = canvas.width;
+                        if (enemy.x > canvas.width) enemy.x = 0;
+                        if (enemy.y < 0) enemy.y = canvas.height;
+                        if (enemy.y > canvas.height) enemy.y = 0;
+                    }
+                    
+                    // Проверка столкновения с игроком
+                    if (enemy.state !== 'inflated') {
+                        const dx = player.x - enemy.x;
+                        const dy = player.y - enemy.y;
+                        const distance = Math.sqrt(dx * dx + dy * dy);
+                        
+                        if (distance < 25) {
+                            // Игрок поражен
+                            game.lives--;
+                            updateUI();
+                            if (game.lives <= 0) {
+                                endGame();
+                            } else {
+                                // Сброс позиции игрока
+                                player.x = 400;
+                                player.y = 300;
+                            }
+                        }
+                        
+                        // Проверка столкновения с огнем
+                        if (enemy.type === 'fygar' && enemy.fireCooldown > 0) {
+                            let fireX, fireY, fireWidth, fireHeight;
+                            
+                            if (enemy.direction === 'left') {
+                                fireX = enemy.x - 30;
+                                fireY = enemy.y - 5;
+                                fireWidth = 30;
+                                fireHeight = 10;
+                            } else {
+                                fireX = enemy.x;
+                                fireY = enemy.y - 5;
+                                fireWidth = 30;
+                                fireHeight = 10;
+                            }
+                            
+                            if (player.x > fireX && player.x < fireX + fireWidth &&
+                                player.y > fireY && player.y < fireY + fireHeight) {
+                                game.lives--;
+                                updateUI();
+                                if (game.lives <= 0) {
+                                    endGame();
+                                } else {
+                                    player.x = 400;
+                                    player.y = 300;
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            // Камни
+            let rocks = [];
+            
+            function createRocks() {
+                rocks = [];
+                const rockCount = 3 + game.level;
+                
+                for (let i = 0; i < rockCount; i++) {
+                    rocks.push({
+                        x: Math.random() * (canvas.width - 60) + 30,
+                        y: Math.random() * (canvas.height - 60) + 30,
+                        width: 40,
+                        height: 40,
+                        state: 'normal' // normal, falling
+                    });
+                }
+            }
+            
+            function drawRocks() {
+                rocks.forEach(rock => {
+                    ctx.fillStyle = '#795548';
+                    ctx.fillRect(rock.x - rock.width/2, rock.y - rock.height/2, rock.width, rock.height);
+                    
+                    // Текстура камня
+                    ctx.fillStyle = '#5d4037';
+                    ctx.beginPath();
+                    ctx.arc(rock.x - 5, rock.y - 5, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(rock.x + 8, rock.y + 3, 4, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(rock.x - 10, rock.y + 8, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+            }
+            
+            // Бонусные предметы
+            let bonusItems = [];
+            let bonusTimer = 0;
+            
+            function spawnBonus() {
+                if (bonusItems.length === 0 && Math.random() < 0.01) {
+                    const types = ['fruit', 'vegetable', 'galaxian'];
+                    const type = types[Math.floor(Math.random() * types.length)];
+                    
+                    bonusItems.push({
+                        x: canvas.width / 2,
+                        y: canvas.height / 2,
+                        width: 30,
+                        height: 30,
+                        type: type,
+                        timer: 300 // 5 секунд при 60 FPS
+                    });
+                }
+            }
+            
+            function drawBonus() {
+                bonusItems.forEach(item => {
+                    if (item.type === 'fruit') {
+                        ctx.fillStyle = '#ff9800';
+                        ctx.beginPath();
+                        ctx.arc(item.x, item.y, 15, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else if (item.type === 'vegetable') {
+                        ctx.fillStyle = '#4caf50';
+                        ctx.fillRect(item.x - 10, item.y - 15, 20, 30);
+                    } else if (item.type === 'galaxian') {
+                        ctx.fillStyle = '#e91e63';
+                        ctx.beginPath();
+                        ctx.moveTo(item.x, item.y - 15);
+                        ctx.lineTo(item.x - 10, item.y + 10);
+                        ctx.lineTo(item.x + 10, item.y + 10);
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+                    
+                    // Проверка столкновения с игроком
+                    const dx = player.x - item.x;
+                    const dy = player.y - item.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance < 25) {
+                        const index = bonusItems.indexOf(item);
+                        if (index > -1) {
+                            bonusItems.splice(index, 1);
+                            game.score += 500;
+                            updateUI();
+                        }
+                    }
+                    
+                    // Уменьшение таймера
+                    item.timer--;
+                    if (item.timer <= 0) {
+                        const index = bonusItems.indexOf(item);
+                        if (index > -1) {
+                            bonusItems.splice(index, 1);
+                        }
+                    }
+                });
+            }
+            
+            // Функции игры
+            function startGame() {
+                game.running = true;
+                game.paused = false;
+                game.score = 0;
+                game.lives = 3;
+                game.level = 1;
+                
+                player.x = 400;
+                player.y = 300;
+                
+                createEnemies();
+                createRocks();
+                bonusItems = [];
+                
+                updateUI();
+                gameLoop();
+            }
+            
+            function pauseGame() {
+                game.paused = !game.paused;
+                pauseButton.textContent = game.paused ? 'ПРОДОЛЖИТЬ' : 'ПАУЗА';
+            }
+            
+            function endGame() {
+                game.running = false;
+                document.getElementById('finalScore').textContent = game.score;
+                gameOverScreen.style.display = 'block';
+            }
+            
+            function nextLevel() {
+                game.level++;
+                document.getElementById('newLevel').textContent = game.level;
+                levelUpScreen.style.display = 'block';
+                
+                createEnemies();
+                createRocks();
+                updateUI();
+            }
+            
+            // Игровой цикл
+            function gameLoop() {
+                if (!game.running || game.paused) return;
+                
+                // Очистка canvas
+                ctx.fillStyle = '#000';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                // Рисуем фон земли
+                ctx.fillStyle = '#5d4037';
+                for (let i = 0; i < 100; i++) {
+                    const x = Math.random() * canvas.width;
+                    const y = Math.random() * canvas.height;
+                    ctx.fillRect(x, y, 2, 2);
+                }
+                
+                // Рисуем игровые элементы
+                drawRocks();
+                drawBonus();
+                drawEnemies();
+                player.draw();
+                
+                // Обновляем состояние игры
+                updateEnemies();
+                spawnBonus();
+                drawBonus();
+                
+                // Проверяем завершение уровня
+                if (enemies.length === 0) {
+                    nextLevel();
+                }
+                
+                // Продолжаем игровой цикл
+                requestAnimationFrame(gameLoop);
+            }
+            
+            // Обработчики событий
+            startButton.addEventListener('click', startGame);
+            pauseButton.addEventListener('click', pauseGame);
+            soundButton.addEventListener('click', function() {
+                game.sound = !game.sound;
+                updateUI();
+            });
+            restartButton.addEventListener('click', function() {
+                gameOverScreen.style.display = 'none';
+                startGame();
+            });
+            continueButton.addEventListener('click', function() {
+                levelUpScreen.style.display = 'none';
+                gameLoop();
+            });
+            
+            // Управление клавиатурой
+            const keys = {};
+            
+            document.addEventListener('keydown', function(e) {
+                keys[e.key] = true;
+                
+                if (e.key === ' ') {
+                    player.inflate();
+                    
+                    // Проверяем, надувает ли игрок врага
+                    enemies.forEach(enemy => {
+                        if (enemy.state === 'normal') {
+                            const dx = player.x - enemy.x;
+                            const dy = player.y - enemy.y;
+                            const distance = Math.sqrt(dx * dx + dy * dy);
+                            
+                            if (distance < 50) {
+                                enemy.state = 'inflated';
+                                enemy.inflateProgress = 0;
+                            }
+                        }
+                    });
+                }
+            });
+            
+            document.addEventListener('keyup', function(e) {
+                keys[e.key] = false;
+            });
+            
+            // Обработка непрерывного нажатия клавиш
+            function handleInput() {
+                if (keys['ArrowLeft']) player.move('left');
+                if (keys['ArrowRight']) player.move('right');
+                if (keys['ArrowUp']) player.move('up');
+                if (keys['ArrowDown']) player.move('down');
+            }
+            
+            // Обработка ввода в игровом цикле
+            const originalGameLoop = gameLoop;
+            gameLoop = function() {
+                if (!game.running || game.paused) return;
+                handleInput();
+                originalGameLoop();
+            };
+            
+            // Начальное обновление интерфейса
+            updateUI();
+            
+            // Рисуем начальный экран
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.fillStyle = '#ff5722';
+            ctx.font = '40px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('DIG DUG', canvas.width/2, canvas.height/2 - 50);
+            
+            ctx.fillStyle = '#4fc3f7';
+            ctx.font = '20px Arial';
+            ctx.fillText('Нажмите "НАЧАТЬ ИГРУ"', canvas.width/2, canvas.height/2 + 20);
+        });
+    </script>
+</body>
+</html>
